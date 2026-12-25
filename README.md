@@ -4,17 +4,40 @@
 ![Python](https://img.shields.io/badge/Python-3.11%20%7C%203.12-3776AB)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
-**从研究问题到可追溯报告：规划、检索、工具调用、人工审批、审查与恢复，在一个本地工作台完成。**
+**在本地审阅研究计划，沿着报告里的引用回到原文。**
 
-支持资料问答、关系对照、方案比较与技术研究。默认无 API Key 即可启动；配置兼容模型接口后，Researcher 可自主选择工具、生成检索参数并决定何时结束。内置资料是 Agent 技术笔记，其他主题需要导入相关资料，或配置网页搜索。
+EvidenceForge 把研究计划、工具调用、证据和报告保存在同一项任务里。你可以在检索前批准或拒绝计划，在报告生成后逐条复核引用，最后导出 Markdown。
 
-![EvidenceForge 工作台](docs/assets/workspace.png)
+[快速启动](#快速启动) · [接入真实模型](#接入真实模型) · [检索评测](#检索评测结果) · [架构说明](docs/ARCHITECTURE.md)
 
-> 离线演示按规则检索和摘录已有资料，不调用模型，也不会搜索互联网。模型调用路径有 HTTP Mock 测试；具体实测范围见 [验证记录](docs/VALIDATION.md)，不据此宣称通用回答质量。
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/assets/mobile.png">
+  <img src="docs/assets/workspace.png" alt="研究工作台中，一项关于 RAG 引用溯源的任务已完成从任务规划到质量审查的六个步骤">
+</picture>
 
-## 为什么做这个项目
+## 从问题到原文
 
-单次聊天难以回答“结论来自哪里、工具为什么失败、审批后怎样继续、修改检索方式到底有没有变好”。EvidenceForge 将这些问题放进可运行的业务流程：用户提交需求 → 审批计划 → 收集证据 → 比较与写作 → 审查和一次修订 → 导出报告。每个环节都保留可检查的状态、证据与执行记录。
+试着问 **「如何追溯 RAG 回答中的引用？」**。以下截图来自同一次离线演示。无需 API Key，工作台按规则检索和摘录内置的 Agent 技术笔记，不调用模型或搜索互联网。
+
+<details>
+<summary><strong>检索前 · 审批研究计划</strong></summary>
+
+勾选「执行前人工审批」后，任务会停在审批面板。你可以查看研究目标、检索问题和执行策略，再决定是否继续。离线演示按固定计划执行。
+
+![审批面板展示研究目标、检索问题、执行策略及批准和拒绝按钮](docs/assets/approval.png)
+
+</details>
+
+<details>
+<summary><strong>报告生成后 · 点击引用，核对原文</strong></summary>
+
+点击报告中的引用编号，工作台会定位到证据卡片。示例中的原文来自 `demo:03-rag-evidence.md`，提到了文档 ID、分块 ID 和字符偏移。卡片标明「规则已检查」「待语义审阅」，你可以展开「添加人工审阅」记录判断和理由。
+
+![RAG 证据卡片展示引用原文、来源文件、规则检查状态和人工审阅入口](docs/assets/evidence.png)
+
+</details>
+
+接入兼容模型后，Researcher 可以自主选择工具、生成检索参数并决定何时结束。研究其他主题时，可导入自己的资料或配置网页搜索。模型调用路径的 HTTP Mock 测试与实测范围见[验证记录](docs/VALIDATION.md)。
 
 ## 已实现能力
 
@@ -124,7 +147,9 @@ ruff check evidenceforge tests evals
 - [标注集](evals/retrieval.json) · [完整结果与每题召回列表](reports/retrieval-evaluation.json) · [离线示例报告](reports/demo-report.md)
 - 后续可以加入神经 embedding / reranker，但应先扩展独立测试集，再报告实际收益。
 
-![检索评测](docs/assets/evaluation.png)
+下图展示前 6 个查询。最后一项 `untrusted_instruction` 询问如何处理文档中的恶意指令，两种检索方法都没能在前 5 条结果中找到目标笔记。
+
+![评测中心展示 20 个查询的汇总和前 6 项明细，两种方法的 Recall@5 均为 95%](docs/assets/evaluation.png)
 
 ## 项目结构
 
